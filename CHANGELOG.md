@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.6.1 - 2026-12-22
+
+### Fixed
+
+- The CommonJS build threw `got.default.extend is not a function` on every `IServAPI.connect()`.
+- `calendar.getEvents()` and `calendar.getPluginEvents()` failed with HTTP 404 because IServ replaced the calendar feeds. They now use the current routes.
+- `users.getProfilePictureBuffer()` with a width and height failed with HTTP 404. It now uses the current avatar route.
+- Profile pictures are returned as a real `Buffer` instead of a plain `Uint8Array`, so SVG detection and the `.webp` file extension work again.
+- `email.sendEmail()` with `smtpsPort: 587` always failed because it expected TLS from the first byte. It now uses STARTTLS and refuses to send if the server does not offer it.
+- `messenger.listenForMessages()` waits 5 seconds before polling again after a failed sync instead of retrying immediately.
+
+### Changed
+
+- Updated dependencies, including nodemailer 10 and got 16, to fix known security vulnerabilities.
+- `webdav` 5.12.0 is excluded because it pins a vulnerable `minimatch` version.
+
 ## 1.6.0 - 2026-11-12
 
 ### Added
