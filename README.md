@@ -274,7 +274,7 @@ await api.email.sendEmail({
 });
 ```
 
-Attachments must be relative paths. `smtpsPort` must be `465` or `587`.
+Attachments must be relative paths. `smtpsPort` must be `465` (TLS) or `587` (STARTTLS); the connection is always encrypted.
 
 #### Mark as unread
 

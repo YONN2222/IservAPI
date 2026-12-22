@@ -119,7 +119,8 @@ export class EmailService {
     const transporter = nodemailer.createTransport({
       host: server,
       port: smtpsPort,
-      secure: true,
+      secure: smtpsPort === 465,
+      requireTLS: true,
       auth: { user: this.session.username, pass: this.session.getPassword() },
       pool: true,
       maxConnections: 1,

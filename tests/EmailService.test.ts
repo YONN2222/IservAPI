@@ -159,6 +159,7 @@ describe("EmailService", () => {
       host: "iserv.example",
       port: 465,
       secure: true,
+      requireTLS: true,
       auth: { user: "test.user", pass: "secret" },
       pool: true,
       maxConnections: 1,
@@ -175,6 +176,21 @@ describe("EmailService", () => {
       attachments: [],
     });
     expect(nodemailerMocks.close).toHaveBeenCalledTimes(1);
+  });
+
+  test("sendEmail uses mandatory STARTTLS on port 587", async () => {
+    const { session } = createMockIServSession({ username: "test.user", routes: [] });
+
+    await new EmailService(session).sendEmail({
+      to: "recipient@iserv.example",
+      subject: "Test",
+      body: "Hello",
+      smtpsPort: 587,
+    });
+
+    expect(nodemailerMocks.createTransport).toHaveBeenCalledWith(
+      expect.objectContaining({ port: 587, secure: false, requireTLS: true }),
+    );
   });
 
   describe("getEmails validation", () => {
