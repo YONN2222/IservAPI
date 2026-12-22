@@ -21,31 +21,6 @@ function encodeMailboxId(mailbox: string): string {
   return Buffer.from(mailbox).toString("base64").replace(/=/g, "");
 }
 
-type ClosableSocket = {
-  destroyed?: boolean;
-  destroy?: () => void;
-  setTimeout?: (timeout: number) => void;
-  socket?: ClosableSocket;
-};
-
-type NodemailerPool = {
-  transporter?: {
-    _connections?: Array<{ connection?: { _socket?: ClosableSocket } }>;
-  };
-};
-
-function destroyOpenSmtpSockets(transporter: nodemailer.Transporter): void {
-  const pool = (transporter as nodemailer.Transporter & NodemailerPool).transporter;
-  const connections = pool?._connections ?? [];
-
-  for (const resource of connections) {
-    const socket = resource.connection?._socket?.socket ?? resource.connection?._socket;
-    if (!socket || socket.destroyed || typeof socket.destroy !== "function") continue;
-    socket.setTimeout?.(0);
-    socket.destroy();
-  }
-}
-
 export class EmailService {
   constructor(private readonly session: IServSession) {}
 
@@ -148,6 +123,7 @@ export class EmailService {
       auth: { user: this.session.username, pass: this.session.getPassword() },
       pool: true,
       maxConnections: 1,
+      socketCloseTimeout: 0,
       logger: false,
       debug: false,
     });
@@ -166,7 +142,6 @@ export class EmailService {
       });
     } finally {
       transporter.close();
-      destroyOpenSmtpSockets(transporter);
     }
     log.info(`Email sent to ${to.replace(/[\r\n\t<>]/g, "")}`);
   }

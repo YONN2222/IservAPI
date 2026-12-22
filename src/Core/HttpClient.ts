@@ -18,12 +18,7 @@ export interface IServJsonResponse<T> {
 }
 
 export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
 export function parseJson<T>(value: unknown, context: string): T {
   if (typeof value !== "string") {

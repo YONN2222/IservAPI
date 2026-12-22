@@ -6,8 +6,6 @@ const nodemailerMocks = vi.hoisted(() => ({
   close: vi.fn(),
   createTransport: vi.fn(),
   sendMail: vi.fn(),
-  socketDestroy: vi.fn(),
-  socketSetTimeout: vi.fn(),
 }));
 
 vi.mock("nodemailer", () => ({
@@ -64,24 +62,9 @@ describe("EmailService", () => {
     nodemailerMocks.close.mockReset();
     nodemailerMocks.createTransport.mockReset();
     nodemailerMocks.sendMail.mockReset();
-    nodemailerMocks.socketDestroy.mockReset();
-    nodemailerMocks.socketSetTimeout.mockReset();
     nodemailerMocks.createTransport.mockReturnValue({
       close: nodemailerMocks.close,
       sendMail: nodemailerMocks.sendMail,
-      transporter: {
-        _connections: [
-          {
-            connection: {
-              _socket: {
-                destroyed: false,
-                destroy: nodemailerMocks.socketDestroy,
-                setTimeout: nodemailerMocks.socketSetTimeout,
-              },
-            },
-          },
-        ],
-      },
     });
     nodemailerMocks.sendMail.mockResolvedValue({});
   });
@@ -179,6 +162,7 @@ describe("EmailService", () => {
       auth: { user: "test.user", pass: "secret" },
       pool: true,
       maxConnections: 1,
+      socketCloseTimeout: 0,
       logger: false,
       debug: false,
     });
@@ -191,8 +175,6 @@ describe("EmailService", () => {
       attachments: [],
     });
     expect(nodemailerMocks.close).toHaveBeenCalledTimes(1);
-    expect(nodemailerMocks.socketSetTimeout).toHaveBeenCalledWith(0);
-    expect(nodemailerMocks.socketDestroy).toHaveBeenCalledTimes(1);
   });
 
   describe("getEmails validation", () => {
@@ -424,6 +406,5 @@ describe("EmailService", () => {
     ).rejects.toThrow("SMTP failed");
 
     expect(nodemailerMocks.close).toHaveBeenCalledTimes(1);
-    expect(nodemailerMocks.socketDestroy).toHaveBeenCalledTimes(1);
   });
 });
