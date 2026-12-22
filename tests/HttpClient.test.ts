@@ -37,4 +37,13 @@ describe("createHttpClient", () => {
     expect(response.url).toBe(`${baseUrl}/final`);
     expect(response.data).toBe("ok");
   });
+
+  test("get returns a Buffer for binary responses", async () => {
+    const client = createHttpClient(new CookieJar());
+
+    const response = await client.get(`${baseUrl}/final`, { responseType: "arraybuffer" });
+
+    expect(response.data).toBeInstanceOf(Buffer);
+    expect(response.data.toString("utf8")).toBe("ok");
+  });
 });

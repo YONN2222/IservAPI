@@ -83,7 +83,7 @@ export function createHttpClient(cookieJar: CookieJar) {
       const res = await client.get(url, opts);
       if (res.statusCode >= 400) throw new IServApiError(`HTTP ${res.statusCode}`, res.statusCode);
       return {
-        data: res.body as unknown as Buffer,
+        data: Buffer.from(res.body),
         status: res.statusCode,
         headers: res.headers,
         url: res.url,

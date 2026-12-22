@@ -125,7 +125,7 @@ describe.skipIf(!shouldRunLiveTests)("live IServ GET routes", () => {
     expect(ownInfo.name).toBeTypeOf("string");
     expect(Array.isArray(autocomplete)).toBe(true);
     expect(Array.isArray(searchResults)).toBe(true);
-    expect(avatar).toBeInstanceOf(Uint8Array);
+    expect(avatar).toBeInstanceOf(Buffer);
     expect(avatar.byteLength).toBeGreaterThan(0);
   });
 
