@@ -318,7 +318,7 @@ Returns all available calendars and plugins. Each source has an `id`, `label`, a
 const events = await api.calendar.getEvents("2025-01-01", "2025-12-31");
 ```
 
-Returns all events across all sources in the given time range.
+Returns all events across all sources in the given time range, grouped by event source `id`.
 
 #### Search events
 

@@ -63,7 +63,8 @@ describe.skipIf(!shouldRunLiveTests)("live IServ GET routes", () => {
     expect(Array.isArray(upcoming.events)).toBe(true);
     expect(Array.isArray(upcoming.errors)).toBe(true);
     expect(Array.isArray(sources)).toBe(true);
-    expect(events).toBeTypeOf("object");
+    expect(Object.keys(events).sort()).toEqual(sources.map((source) => source.id).sort());
+    expect(Object.values(events).every(Array.isArray)).toBe(true);
     expect(Array.isArray(searchResults)).toBe(true);
   });
 

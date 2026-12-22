@@ -289,19 +289,23 @@ export class CalendarService {
   }
 
   async getEvents(start: string, end: string): Promise<CalendarEventsByCalendar> {
-    const startDate = parseDate(start);
-    const endDate = parseDate(end);
-    const res = await this.session.http.get(
-      `${this.session.baseUrl()}/iserv/calendar/feed/calendar-multi`,
-      {
-        params: {
-          start: dayjs(startDate).format("YYYY-MM-DD"),
-          end: dayjs(endDate).format("YYYY-MM-DD"),
-        },
-      },
+    const params = {
+      start: dayjs(parseDate(start)).format("YYYY-MM-DD"),
+      end: dayjs(parseDate(end)).format("YYYY-MM-DD"),
+    };
+    const sources = await this.getEventSources();
+    const entries = await Promise.all(
+      sources.map(async ({ id, type }) => {
+        if (type === "plugin") return [id, await this.getPluginEvents(id, start, end)] as const;
+        const res = await this.session.http.get(
+          `${this.session.baseUrl()}/iserv/calendar/api/calendar-appointments`,
+          { params: { cal: id, ...params } },
+        );
+        return [id, parseJson<CalendarEvent[]>(res.data, "calendar events")] as const;
+      }),
     );
     log.debug(`Got calendar events from ${start} to ${end}`);
-    return parseJson<CalendarEventsByCalendar>(res.data, "calendar events");
+    return Object.fromEntries(entries);
   }
 
   async searchEvents(
@@ -331,16 +335,13 @@ export class CalendarService {
     }
     const startDate = parseDate(start);
     const endDate = parseDate(end);
-    const res = await this.session.http.get(
-      `${this.session.baseUrl()}/iserv/calendar/feed/plugin`,
-      {
-        params: {
-          plugin,
-          start: startDate.toISOString(),
-          end: endDate.toISOString(),
-        },
+    const res = await this.session.http.get(`${this.session.baseUrl()}/iserv/calendar/api/plugin`, {
+      params: {
+        plugin,
+        start: startDate.toISOString(),
+        end: endDate.toISOString(),
       },
-    );
+    });
     log.debug(`Got ${plugin} events from ${start} to ${end}`);
     return parseJson<CalendarEvent[]>(res.data, `${plugin} calendar events`);
   }

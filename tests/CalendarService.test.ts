@@ -60,18 +60,34 @@ describe("CalendarService read APIs", () => {
     expectAllRoutesCalled();
   });
 
-  test("getEvents sends the normalized date range as query parameters", async () => {
+  test("getEvents collects the events of every source by its id", async () => {
     const { session, expectAllRoutesCalled } = createMockIServSession({
       routes: [
         {
           method: "get",
-          url: "https://iserv.example/iserv/calendar/feed/calendar-multi",
-          params: { start: "2026-05-01", end: "2026-05-31" },
+          url: "https://iserv.example/iserv/calendar/api/eventsources",
           response: {
-            data: JSON.stringify({
-              "/example.user/home": [{ title: "Termin", uid: "42" }],
-            }),
+            data: JSON.stringify([
+              { id: "/example.user/home", type: "cal" },
+              { id: "holiday", type: "plugin" },
+            ]),
           },
+        },
+        {
+          method: "get",
+          url: "https://iserv.example/iserv/calendar/api/calendar-appointments",
+          params: { cal: "/example.user/home", start: "2026-05-01", end: "2026-05-31" },
+          response: { data: JSON.stringify([{ title: "Termin", uid: "42" }]) },
+        },
+        {
+          method: "get",
+          url: "https://iserv.example/iserv/calendar/api/plugin",
+          params: {
+            plugin: "holiday",
+            start: "2026-05-01T00:00:00.000Z",
+            end: "2026-05-31T00:00:00.000Z",
+          },
+          response: { data: JSON.stringify([{ title: "Feiertag" }]) },
         },
       ],
     });
@@ -80,6 +96,7 @@ describe("CalendarService read APIs", () => {
       new CalendarService(session).getEvents("2026-05-01", "2026-05-31"),
     ).resolves.toEqual({
       "/example.user/home": [{ title: "Termin", uid: "42" }],
+      holiday: [{ title: "Feiertag" }],
     });
     expectAllRoutesCalled();
   });
