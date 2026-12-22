@@ -1,4 +1,9 @@
-import got, { type OptionsOfBufferResponseBody, type OptionsOfTextResponseBody } from "got";
+import {
+  create,
+  Options,
+  type OptionsOfBufferResponseBody,
+  type OptionsOfTextResponseBody,
+} from "got";
 import type { CookieJar } from "tough-cookie";
 import { IServApiError } from "./Errors.js";
 
@@ -57,6 +62,9 @@ type PostConfig = {
   params?: Record<string, string | number | boolean>;
   headers?: Record<string, string>;
 };
+
+// got's default export is not callable from the CommonJS build, so build the instance from named exports.
+const got = create({ options: new Options(), handlers: [], mutableDefaults: false });
 
 export function createHttpClient(cookieJar: CookieJar) {
   const client = got.extend({
