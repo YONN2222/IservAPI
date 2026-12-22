@@ -274,7 +274,7 @@ export class UserService {
 
     const url =
       width !== undefined && height !== undefined
-        ? `${this.session.baseUrl()}/iserv/addressbook/public/image/${username}/photo/${width}/${height}`
+        ? `${this.session.baseUrl()}/iserv/core/avatar/user/${username}/${width}/${height}`
         : `${this.session.baseUrl()}/iserv/core/avatar/user/${username}`;
 
     const res = await this.session.http.get(url, { responseType: "arraybuffer" });

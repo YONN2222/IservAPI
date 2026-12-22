@@ -115,11 +115,12 @@ describe.skipIf(!shouldRunLiveTests)("live IServ GET routes", () => {
   });
 
   test("user GET routes return parseable data", async () => {
-    const [ownInfo, autocomplete, searchResults, avatar] = await Promise.all([
+    const [ownInfo, autocomplete, searchResults, avatar, smallAvatar] = await Promise.all([
       client.users.getOwnInfo(),
       client.users.searchAutocomplete(username ?? "", 5),
       client.users.search(username ?? ""),
       client.users.getOwnProfilePictureBuffer(),
+      client.users.getOwnProfilePictureBuffer(64, 64),
     ]);
 
     expect(ownInfo.name).toBeTypeOf("string");
@@ -127,6 +128,7 @@ describe.skipIf(!shouldRunLiveTests)("live IServ GET routes", () => {
     expect(Array.isArray(searchResults)).toBe(true);
     expect(avatar).toBeInstanceOf(Buffer);
     expect(avatar.byteLength).toBeGreaterThan(0);
+    expect(smallAvatar.byteLength).toBeGreaterThan(0);
   });
 
   test("conference GET route returns parseable data", async () => {

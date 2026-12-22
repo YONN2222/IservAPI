@@ -142,7 +142,7 @@ describe("UserService.getProfilePictureBuffer validation", () => {
       routes: [
         {
           method: "get",
-          url: "https://iserv.example/iserv/addressbook/public/image/alice/photo/1/1",
+          url: "https://iserv.example/iserv/core/avatar/user/alice/1/1",
           responseType: "arraybuffer",
           response: {
             data: Buffer.from("RIFF....WEBP"),
@@ -161,7 +161,7 @@ describe("UserService.getProfilePictureBuffer validation", () => {
       routes: [
         {
           method: "get",
-          url: "https://iserv.example/iserv/addressbook/public/image/alice/photo/4096/4096",
+          url: "https://iserv.example/iserv/core/avatar/user/alice/4096/4096",
           responseType: "arraybuffer",
           response: {
             data: Buffer.from("RIFF....WEBP"),
