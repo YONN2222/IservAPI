@@ -33,6 +33,8 @@ const LISTEN_FILTER = JSON.stringify({
   room: { timeline: { types: ["m.room.message"] } },
 });
 
+const SYNC_RETRY_DELAY_MS = 5000;
+
 const AJAX_FORM_HEADERS = {
   Accept: "text/html, */*; q=0.01",
   "X-Requested-With": "XMLHttpRequest",
@@ -575,6 +577,7 @@ export class MessengerService {
           const err = error instanceof Error ? error : new Error(String(error));
           if (onError) onError(err);
           else log.error(`listenForMessages sync error: ${err.message}`);
+          if (!stopped) await new Promise((resolve) => setTimeout(resolve, SYNC_RETRY_DELAY_MS));
         }
       }
     };

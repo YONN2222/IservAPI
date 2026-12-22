@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { IServApiError } from "../src/Core/Errors.js";
 import { MessengerService } from "../src/Messenger/MessengerService.js";
 import { createMockIServSession } from "./helpers/mockIServSession.js";
@@ -1180,6 +1180,39 @@ describe("MessengerService.listenForMessages()", () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(receivedError?.message).toBe("Network failure");
     expectAllRoutesCalled();
+  });
+});
+
+describe("MessengerService.listenForMessages() retries", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test("waits before polling again after a failed sync", async () => {
+    vi.useFakeTimers();
+    const { session } = buildMockSession([
+      {
+        method: "get",
+        url: `${MATRIX_BASE}/sync`,
+        params: { timeout: 0 },
+        headers: { Authorization: `Bearer ${MATRIX_TOKEN}` },
+        response: { data: JSON.stringify({ next_batch: "s_init" }) },
+      },
+    ]);
+    const errors: Error[] = [];
+
+    const listener = await new MessengerService(session).listenForMessages(() => {}, {
+      onError: (err) => {
+        errors.push(err);
+        if (errors.length === 20) listener.stop();
+      },
+    });
+
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(errors).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(errors).toHaveLength(2);
+    listener.stop();
   });
 });
 
